@@ -590,7 +590,10 @@ void MainWindow::extendSubscription()
     dlg.form()->addRow(QStringLiteral("На сколько"), months);
     if (dlg.exec() != QDialog::Accepted)
         return;
-    m_office.extendSubscription(key.toInt(), months->value());
+    if (!m_office.extendSubscription(key.toInt(), months->value())) {
+        Mac::toast(this, QStringLiteral("Продление пересекается с другой подпиской"));
+        return;
+    }
     commit(QStringLiteral("Подписка продлена"));
 }
 

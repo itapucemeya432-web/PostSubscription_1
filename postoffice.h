@@ -11,7 +11,7 @@
 class PostOffice
 {
 public:
-    void addPublication(std::unique_ptr<Publication> pub);
+    bool addPublication(std::unique_ptr<Publication> pub);
     bool removePublication(const QString &code);
     const Publication *findPublication(const QString &code) const;
 

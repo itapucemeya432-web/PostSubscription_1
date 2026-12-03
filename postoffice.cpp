@@ -5,9 +5,12 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
-void PostOffice::addPublication(std::unique_ptr<Publication> pub)
+bool PostOffice::addPublication(std::unique_ptr<Publication> pub)
 {
+    if (!pub || findPublication(pub->code()))
+        return false;
     m_publications.push_back(std::move(pub));
+    return true;
 }
 
 bool PostOffice::removePublication(const QString &code)
@@ -86,11 +89,18 @@ bool PostOffice::cancelSubscription(int id)
 
 bool PostOffice::extendSubscription(int id, int extraMonths)
 {
+    if (extraMonths <= 0)
+        return false;
     for (auto &s : m_subscriptions) {
-        if (s.id() == id) {
-            s.extend(extraMonths);
-            return true;
-        }
+        if (s.id() != id)
+            continue;
+        for (const auto &o : m_subscriptions)
+            if (o.id() != id && o.subscriberId() == s.subscriberId()
+                && o.publicationCode() == s.publicationCode()
+                && o.overlaps(s.startDate(), s.months() + extraMonths))
+                return false;
+        s.extend(extraMonths);
+        return true;
     }
     return false;
 }
